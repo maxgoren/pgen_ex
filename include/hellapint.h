@@ -4,7 +4,7 @@
 #include "cfg.hpp"
 using namespace std; 
 set<Symbol> terminalSymbols = {"#", "TK_ASSIGN", "TK_COMMA", "TK_DEF", "TK_DIV", "TK_EOI", "TK_EQU", "TK_GT", "TK_GTE", "TK_ID", "TK_IF", "TK_LCURLY", "TK_LET", "TK_LPAREN", "TK_LSQB", "TK_LT", "TK_LTE", "TK_MINUS", "TK_MOD", "TK_MUL", "TK_NEQ", "TK_NOT", "TK_NUM", "TK_PLUS", "TK_PRINT", "TK_RCURLY", "TK_RETURN", "TK_RPAREN", "TK_RSQB", "TK_SEMI", "TK_WHILE"};
-set<Symbol> nonTerminalSymbols = {"", "#", "args-list", "args-listT", "assign-expr", "assign-exprT", "block-stmt", "compare-expr", "compare-exprT", "def-stmt", "def-stmtT", "expr", "expr-stmt", "exprT", "factor", "func-call", "func-callT", "if-stmt", "let-stmt", "let-stmtT", "list-expr", "opt-semi", "param-list", "param-listT", "primary", "print-stmt", "print-stmtT", "rel-expr", "rel-exprT", "ret-stmt", "script-expr", "stmt", "stmt-seq", "stmt-seqT", "subscript-expr", "term", "termT", "while-stmt", "while-stmtT"};
+set<Symbol> nonTerminalSymbols = {"", "#", "args-list", "args-listT", "assign-expr", "assign-exprT", "block-stmt", "compare-expr", "compare-exprT", "def-stmt", "def-stmtT", "expr", "expr-stmt", "exprT", "factor", "func-call", "func-callT", "if-stmt", "let-stmt", "let-stmtT", "list-expr", "opt-semi", "param-list", "param-listT", "primary", "print-stmt", "print-stmtT", "rel-expr", "rel-exprT", "ret-stmt", "script-expr", "stmt", "stmt-seq", "stmt-seqT", "term", "termT", "while-stmt", "while-stmtT"};
 typedef map<Symbol, map<Symbol, Production>> ParseTable;
 ParseTable parseTable;
 void initParseTable() {
@@ -94,7 +94,7 @@ void initParseTable() {
 	 parseTable["func-callT"]["TK_GTE"] = Production(53,"func-callT", SymbolString({"#"}));
 	 parseTable["func-callT"]["TK_LCURLY"] = Production(53,"func-callT", SymbolString({"#"}));
 	 parseTable["func-callT"]["TK_LPAREN"] = Production(52,"func-callT", SymbolString({"TK_LPAREN","args-list","TK_RPAREN"}));
-	 parseTable["func-callT"]["TK_LSQB"] = Production(69,"func-callT", SymbolString({"script-expr"}));
+	 parseTable["func-callT"]["TK_LSQB"] = Production(68,"func-callT", SymbolString({"script-expr"}));
 	 parseTable["func-callT"]["TK_LT"] = Production(53,"func-callT", SymbolString({"#"}));
 	 parseTable["func-callT"]["TK_LTE"] = Production(53,"func-callT", SymbolString({"#"}));
 	 parseTable["func-callT"]["TK_MINUS"] = Production(53,"func-callT", SymbolString({"#"}));
@@ -114,7 +114,7 @@ void initParseTable() {
 	 parseTable["let-stmtT"]["TK_MINUS"] = Production(14,"let-stmtT", SymbolString({"expr"}));
 	 parseTable["let-stmtT"]["TK_NOT"] = Production(14,"let-stmtT", SymbolString({"expr"}));
 	 parseTable["let-stmtT"]["TK_NUM"] = Production(14,"let-stmtT", SymbolString({"expr"}));
-	 parseTable["list-expr"]["TK_LSQB"] = Production(68,"list-expr", SymbolString({"TK_LSQB","args-list","TK_RSQB"}));
+	 parseTable["list-expr"]["TK_LSQB"] = Production(67,"list-expr", SymbolString({"TK_LSQB","args-list","TK_RSQB"}));
 	 parseTable["opt-semi"]["TK_DEF"] = Production(65,"opt-semi", SymbolString({"#"}));
 	 parseTable["opt-semi"]["TK_EOI"] = Production(65,"opt-semi", SymbolString({"#"}));
 	 parseTable["opt-semi"]["TK_ID"] = Production(65,"opt-semi", SymbolString({"#"}));
@@ -169,7 +169,7 @@ void initParseTable() {
 	 parseTable["rel-exprT"]["TK_RSQB"] = Production(39,"rel-exprT", SymbolString({"#"}));
 	 parseTable["rel-exprT"]["TK_SEMI"] = Production(39,"rel-exprT", SymbolString({"#"}));
 	 parseTable["ret-stmt"]["TK_RETURN"] = Production(62,"ret-stmt", SymbolString({"TK_RETURN","expr","@@"}));
-	 parseTable["script-expr"]["TK_LSQB"] = Production(70,"script-expr", SymbolString({"TK_LSQB","expr","TK_RSQB","@@"}));
+	 parseTable["script-expr"]["TK_LSQB"] = Production(69,"script-expr", SymbolString({"TK_LSQB","expr","TK_RSQB","@@"}));
 	 parseTable["stmt"]["TK_DEF"] = Production(8,"stmt", SymbolString({"def-stmt"}));
 	 parseTable["stmt"]["TK_EOI"] = Production(12,"stmt", SymbolString({"#",""}));
 	 parseTable["stmt"]["TK_ID"] = Production(4,"stmt", SymbolString({"expr-stmt","opt-semi"}));

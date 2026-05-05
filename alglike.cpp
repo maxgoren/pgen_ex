@@ -32,7 +32,7 @@ void interpreter(ParseTable& table, string expr) {
 
 int main(int argc, char* argv[]) {
     initParseTable();
-    string iterfib = "prev := 0; curr := 1; while (curr < 150) { next := prev + curr; print next; prev := curr; curr := next; curr; 1; }";
+    string iterfib = "prev := 0; curr := 1; while (curr < 150) { next := prev + curr; print next; prev := curr; curr := next; next; }";
     interpreter(parseTable, argc < 2 ? iterfib:argv[1]);
     return 0;
 }

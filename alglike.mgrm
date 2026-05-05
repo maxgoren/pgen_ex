@@ -64,7 +64,6 @@ if-stmt ::= TK_IF while-stmtT @@
 opt-semi ::= TK_SEMI
 opt-semi ::= #
 primary ::= list-expr
-primary ::= subscript-expr
 list-expr ::= TK_LSQB args-list TK_RSQB
 func-callT ::= script-expr
 script-expr ::= TK_LSQB expr TK_RSQB @@

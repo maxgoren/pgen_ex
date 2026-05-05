@@ -244,11 +244,11 @@ void actionDispatch(int id, stack<AST*>& semStack, stack<Symbol>& opStack) {
         case 63:
             buildIfStatement(semStack);
             break;
-        case 68:    
+        case 67:    
             //list constructor
             buildExprList(semStack);
         break;
-        case 70: 
+        case 69: 
             buildSubscriptExpr(semStack);
         break;
         default:
@@ -264,13 +264,8 @@ void handleTerminalSymbols(Symbol X, Token& a, stack<AST*>& semStack, stack<Symb
         semStack.push(new Number(a.getString()));
     } else if (X == "TK_ID") {
         semStack.push(new Identifier(a.getString()));
-    } else if (X == "TK_PRINT") {
-    } else if (X == "TK_WHILE") {
-    } else if (X == "TK_IF") {
-    } else if (X == "TK_LET") {
     } else if (X == "TK_DEF") {
         semStack.push(new DefStmt());
-    } else if (X == "TK_RETURN") {
     } else if (X == "TK_PLUS" || X == "TK_MINUS" || X == "TK_MUL" || X == "TK_DIV" || X == "TK_MOD" || X == "TK_LT" || X == "TK_GT" || X == "TK_LTE" || X == "TK_GTE" || X == "TK_ASSIGN" || X == "TK_EQU" || X == "TK_NEQ" || X == "TK_NOT") {
         opStack.push(a.getString());
     } else if (X == "TK_LPAREN") {
