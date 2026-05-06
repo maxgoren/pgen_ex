@@ -15,11 +15,14 @@ struct LetStmt;
 struct WhileStmt;
 struct PrintStmt;
 struct IfStmt;
+struct ElsePart;
 struct StmtSequence;
 struct ExprStmt;
 struct ArgsList;
 struct ExprList;
 struct RetStmt;
+struct ListConstructor;
+struct StringConstant;
 
 struct Visitor {
     virtual void visit(Identifier* ast) = 0;
@@ -38,6 +41,9 @@ struct Visitor {
     virtual void visit(ExprList* ast) = 0;
     virtual void visit(RetStmt* ast) = 0;
     virtual void visit(Subscript* ast) = 0;
+    virtual void visit(ListConstructor* ast) = 0;
+    virtual void visit(ElsePart* ast) = 0;
+    virtual void visit(StringConstant* ast) = 0;
 };
 
 struct AST {
@@ -56,6 +62,14 @@ struct Number : AST {
 struct Identifier : AST {
     std::string name;
     Identifier(const std::string& n) : name(n) {}
+    void accept(Visitor* visitor) {
+        visitor->visit(this);
+    }
+};
+
+struct StringConstant : AST {
+    std::string info;
+    StringConstant(const std::string& n) : info(n) { }
     void accept(Visitor* visitor) {
         visitor->visit(this);
     }
@@ -201,6 +215,16 @@ struct IfStmt : AST {
     }
 };
 
+struct ElsePart : public AST {
+    AST* body;
+    ElsePart() {
+        body = nullptr;
+    }
+    void accept(Visitor* v) {
+        v->visit(this);
+    }
+};
+
 struct LetStmt : AST {
     AST* expr;
     LetStmt() {
@@ -234,6 +258,13 @@ struct ArgsList : AST {
 
 struct ExprList : AST {
     vector<AST*> arguments;
+    void accept(Visitor* v) {
+        v->visit(this);
+    }
+};
+
+struct ListConstructor : AST {
+    ExprList* args;
     void accept(Visitor* v) {
         v->visit(this);
     }

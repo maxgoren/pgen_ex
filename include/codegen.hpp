@@ -134,6 +134,16 @@ struct CodeGenVisitor : Visitor {
             t->accept(this);
         }
     }
+    void visit(ListConstructor* lc) {
+        lc->args->accept(this);
+        print("Make List");
+    }
+    void visit(ElsePart* ep) {
+        ep->body->accept(this);
+    }
+    void visit(StringConstant* cs) {
+        print("ldconst " + cs->info);
+    }
 };
 
 #endif

@@ -2,6 +2,7 @@
 {"if",TK_IF}
 {"def",TK_DEF}
 {"let",TK_LET}
+{"else",TK_ELSE}
 {"print",TK_PRINT}
 {"while",TK_WHILE}
 {"return",TK_RETURN}
@@ -26,4 +27,5 @@
 {"==",TK_EQU}
 {"!=",TK_NEQ}
 {"[,]",TK_COMMA}
+{"\"(.*)\"",TK_STRING}
 {"[A-Za-z]([A-Za-z][-]*)*",TK_ID}

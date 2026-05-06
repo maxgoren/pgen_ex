@@ -48,18 +48,29 @@ void buildWhileStatement(stack<AST*>& semStack) {
     }
 }
 
+void buildElsePart(stack<AST*>& semStack) {
+    ElsePart* ep = new ElsePart();
+    ep->body = semStack.top(); semStack.pop();
+    semStack.push(ep);
+}
+
 void buildIfStatement(stack<AST*>& semStack) {
     cout<<"Assembling IF Statement"<<endl;
     if (semStack.size() >= 2) {
         cout<<"Body: ";
         PrintVisitor* pv = new PrintVisitor();
-        AST* body = semStack.top(); semStack.pop();
+        AST* flpath = nullptr;
+        if (dynamic_cast<ElsePart*>(semStack.top()) != nullptr) {
+            flpath = semStack.top(); semStack.pop();
+        }
+        AST* trpath = semStack.top(); semStack.pop();
         AST* test = semStack.top(); semStack.pop();
-        pv->print(body);
+        pv->print(trpath);
         cout<<"Test expr: "<<endl;
         pv->print(test);
         IfStmt* ws = new IfStmt();
-        ws->truePath = body;
+        ws->truePath = trpath;
+        ws->falsePath = flpath;
         ws->testExpr = test;
         semStack.push(ws);  
     }
@@ -151,16 +162,16 @@ void buildExprList(stack<AST*>& semStack) {
         auto el = dynamic_cast<ExprList*>(semStack.top()); semStack.pop();
         el->arguments.push_back(t);
         cout<<"Added element to expr list."<<endl;
-        if (dynamic_cast<FuncExpr*>(semStack.top()) != nullptr) {
+        if (!semStack.empty() && dynamic_cast<FuncExpr*>(semStack.top()) != nullptr) {
             dynamic_cast<FuncExpr*>(semStack.top())->args = el;
         } else {
             semStack.push(el);
         }
-    } else if (dynamic_cast<FuncExpr*>(semStack.top()) != nullptr) {
+    } else if (!semStack.empty() && dynamic_cast<FuncExpr*>(semStack.top()) != nullptr) {
         dynamic_cast<FuncExpr*>(semStack.top())->args->arguments.push_back(t);
-    } else if (dynamic_cast<LetStmt*>(t) && dynamic_cast<ArgsList*>(semStack.top())) {
+    } else if (!semStack.empty() && dynamic_cast<LetStmt*>(t) && dynamic_cast<ArgsList*>(semStack.top())) {
         dynamic_cast<ArgsList*>(semStack.top())->arguments.push_back(dynamic_cast<LetStmt*>(t));
-    } else if (dynamic_cast<ExprList*>(t) != nullptr) {
+    } else if (!semStack.empty() && dynamic_cast<ExprList*>(t) != nullptr) {
         semStack.push(t);
         cout<<"Re-push pop'd exprlist."<<endl;
     } else {
@@ -183,6 +194,12 @@ void buildStatementSequence(stack<AST*>& semStack) {
     } else {
         semStack.push(new StmtSequence(curr));
     }
+}
+
+void buildListConstructor(stack<AST*>& semStack) {
+    ListConstructor* lc = new ListConstructor();
+    lc->args = (ExprList*)semStack.top(); semStack.pop();
+    semStack.push(lc);
 }
 
 void actionDispatch(int id, stack<AST*>& semStack, stack<Symbol>& opStack) {
@@ -245,12 +262,14 @@ void actionDispatch(int id, stack<AST*>& semStack, stack<Symbol>& opStack) {
             buildIfStatement(semStack);
             break;
         case 67:    
-            //list constructor
-            buildExprList(semStack);
+            buildListConstructor(semStack);
         break;
         case 69: 
             buildSubscriptExpr(semStack);
         break;
+        case 70:
+            buildElsePart(semStack);
+            break;
         default:
             break;
     }
@@ -264,6 +283,8 @@ void handleTerminalSymbols(Symbol X, Token& a, stack<AST*>& semStack, stack<Symb
         semStack.push(new Number(a.getString()));
     } else if (X == "TK_ID") {
         semStack.push(new Identifier(a.getString()));
+    } else if (X == "TK_STRING") {
+        semStack.push(new StringConstant(a.getString()));
     } else if (X == "TK_DEF") {
         semStack.push(new DefStmt());
     } else if (X == "TK_PLUS" || X == "TK_MINUS" || X == "TK_MUL" || X == "TK_DIV" || X == "TK_MOD" || X == "TK_LT" || X == "TK_GT" || X == "TK_LTE" || X == "TK_GTE" || X == "TK_ASSIGN" || X == "TK_EQU" || X == "TK_NEQ" || X == "TK_NOT") {

@@ -106,6 +106,9 @@ struct EvalVisitor : Visitor {
                 is->falsePath->accept(this);
         }
     }
+    void visit(ElsePart* ep) {
+        ep->body->accept(this);
+    }
     void visit(RetStmt* rs) {
         rs->expr->accept(this);
         throw ReturnStmtException();
@@ -128,6 +131,9 @@ struct EvalVisitor : Visitor {
             cout<<"Cant store a procedure without a name, chief."<<endl;
         }
     }
+    bool isSpecialForm(string name) {
+        return name == "length" || name == "empty" || name == "push";
+    }
     void visit(FuncExpr* expr) {
         string name = "";
         if (expr->name != nullptr) {
@@ -137,6 +143,14 @@ struct EvalVisitor : Visitor {
             return;
         }
         cout<<"Getting procedure: "<<name<<endl;
+        if (isSpecialForm(name)) {
+            expr->args->accept(this);
+            if (name == "length") {
+                Object v = sv.top(); sv.pop();
+                sv.push((double)v.listval->size());
+            }
+            return;
+        }
         DefStmt* ds = procedures[name];
         if (ds != nullptr) {
             unordered_map<string,Object> args;
@@ -155,7 +169,7 @@ struct EvalVisitor : Visitor {
                 ds->body->accept(this);
             } catch (ReturnStmtException rse) {
 
-            }
+            }   
             valTable = envStack.top(); envStack.pop();
         } else {
             cout<<"Bumbaclot pon "<<expr->name->name<<endl;
@@ -194,6 +208,18 @@ struct EvalVisitor : Visitor {
         Object idx = sv.top(); sv.pop();
         Object list = sv.top(); sv.pop();
         sv.push(list.listval->at(idx.numval));
+    }
+    void visit(ListConstructor* lc) {
+        lc->args->accept(this);
+        deque<Object>* nl = new deque<Object>();
+        for (int i = 0; i < lc->args->arguments.size(); i++) {
+            nl->push_front(sv.top());
+            sv.pop();
+        }
+        sv.push(nl);
+    }
+    void visit(StringConstant* cs) {
+        sv.push(new string(cs->info));
     }
 };
 
@@ -293,7 +319,13 @@ struct PrintVisitor : Visitor {
         is->testExpr->accept(this);
         print("  True path: ");
         is->truePath->accept(this);
+        if (is->falsePath != nullptr) {
+            is->falsePath->accept(this);
+        }
         leave();
+    }
+    void visit(ElsePart* ep) {
+        ep->body->accept(this);
     }
     void visit(LetStmt* ls) {
         enter();
@@ -308,6 +340,12 @@ struct PrintVisitor : Visitor {
         if (ss->next != nullptr) {
             ss->next->accept(this);
         }
+    }
+    void visit(StringConstant* cs) {
+        enter();
+        print("String");
+        print(cs->info);
+        leave();
     }
     void visit(DefStmt* ds) {
         enter();
@@ -345,6 +383,11 @@ struct PrintVisitor : Visitor {
         for (auto t : ast->arguments) {
             t->accept(this);
         }
+    }
+    void visit(ListConstructor* lc) {
+        print("[");
+        lc->args->accept(this);
+        print("]");
     }
 };
 

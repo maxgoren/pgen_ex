@@ -36,7 +36,7 @@ void interpreter(ParseTable& table, string expr) {
 int main(int argc, char* argv[]) {
     initParseTable();
     string iterfib = "prev := 0; curr := 1; while (curr < 150) { next := prev + curr; print next; prev := curr; curr := next; next; }";
-    string recfib = "def fib(let k) { if (k < 2) { return 1; } return fib(k-1)+fib(k-2); }; fib(6)";
+    string recfib = "def fib(let k) { if (k < 2) { return 1; }; return fib(k-1)+fib(k-2); }; fib(6)";
     interpreter(parseTable, argc < 2 ? recfib:argv[1]);
     return 0;
 }

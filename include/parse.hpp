@@ -41,6 +41,7 @@ using ParseTable = map<Symbol, map<Symbol, Production>>;
 
 class Parser {
     private:
+        int noise_level;
         std::stack<ParseStackSymbol> st;
         std::stack<AST*>             semStack;
         std::stack<Symbol>           opStack;
@@ -55,15 +56,22 @@ class Parser {
         void printState(Symbol X, Token& curr, int aid);
         Token current();
         void advance();
+        StmtSequence* accept(stack<AST*>& semStack);
     public:
         Parser(ParseTable& pt, set<Symbol>& ts, set<Symbol>& nts);
         AST* parse(vector<Token>& token, const Symbol& startSymbol);
+        void setNoiseLevel(int nl);
 };
 
 Parser::Parser(ParseTable& pt,  set<Symbol>& ts, set<Symbol>& nts) {
     terms = ts;
     nonterms = nts;
     table = pt;
+    noise_level = 2;
+}
+
+void Parser::setNoiseLevel(int lvl) {
+    noise_level = lvl;
 }
 
 Token Parser::current() {
@@ -96,12 +104,26 @@ void Parser::printState(Symbol X, Token& curr, int actionId) {
     cout<<"("<<ipos<<")M ["<<X<<"]["<<tokenStr[curr.getSymbol()]<<"] ("<<curr.getString()<<"), ActionId: "<<actionId<<endl;
 }
 
+StmtSequence* Parser::accept(stack<AST*>& semStack) {
+    StmtSequence* ss = new StmtSequence();
+    stack<AST*> rev;
+    while (!semStack.empty()) {
+        rev.push(semStack.top());
+        semStack.pop();
+    }
+    while (!rev.empty()) {
+        ss->addStmt(rev.top());
+        rev.pop();
+    }
+    return ss;
+}
+
 
 AST* Parser::parseInput(const Symbol& startSymbol) {
     // Push end marker && start symbol
     st.push({NONTERMINAL, GOAL, 0});
     st.push({NONTERMINAL, startSymbol, 0});
-    bool show = true;
+    bool show = (noise_level > 0);
     while (!st.empty()) {
         Symbol X = st.top().name;
         Token curr = current();
@@ -110,18 +132,10 @@ AST* Parser::parseInput(const Symbol& startSymbol) {
             show = false;
         }
         if (X == GOAL && curr.getSymbol() == TK_EOI) {
-            cout<<"Accepted with "<<semStack.size()<<", "<<opStack.size()<<" left."<<endl;
-            StmtSequence* ss = new StmtSequence();
-            stack<AST*> rev;
-            while (!semStack.empty()) {
-                rev.push(semStack.top());
-                semStack.pop();
+            if (noise_level > 0) {
+                cout<<"Accepted with "<<semStack.size()<<", "<<opStack.size()<<" left."<<endl;
             }
-            while (!rev.empty()) {
-                ss->addStmt(rev.top());
-                rev.pop();
-            }
-            return ss;
+            return accept(semStack);
         }
         if (st.top().kind == ACTION) {
             actionDispatch(st.top().actionId, semStack, opStack);
@@ -131,7 +145,7 @@ AST* Parser::parseInput(const Symbol& startSymbol) {
                 handleTerminalSymbols(X, curr, semStack, opStack);
                 st.pop();
                 advance();
-                show = true;
+                if (noise_level > 0) show = true;
             } else {
                 return syntaxError(X, curr, MISMATCH);
             }
@@ -141,7 +155,7 @@ AST* Parser::parseInput(const Symbol& startSymbol) {
             }
             handleNonTerminal(X, curr);
         }
-        //show = true;
+        if (noise_level > 1) show = true;
     }
     return nullptr;
 }
