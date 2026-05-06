@@ -3,6 +3,7 @@
 #include "include/lexer.hpp"
 #include "include/parse.hpp"
 #include "include/visitors.hpp"
+#include "include/codegen.hpp"
 #include "include/hellapint.h"
 using namespace std;
 
@@ -20,10 +21,12 @@ void interpreter(ParseTable& table, string expr) {
     StringBuffer* sb = new StringBuffer();
     PrintVisitor* pv = new PrintVisitor();
     EvalVisitor* ev  = new EvalVisitor();
+    CodeGenVisitor* cgv = new CodeGenVisitor();
     do {
         AST* ast = stringToAST(inbuff, lexer, parser);
         pv->print(ast);
         ev->eval(ast);
+        cgv->generate(ast);
         cout<<"\n -=> ";
         getline(cin, inbuff);
     } while (inbuff != "quit");
@@ -33,6 +36,7 @@ void interpreter(ParseTable& table, string expr) {
 int main(int argc, char* argv[]) {
     initParseTable();
     string iterfib = "prev := 0; curr := 1; while (curr < 150) { next := prev + curr; print next; prev := curr; curr := next; next; }";
-    interpreter(parseTable, argc < 2 ? iterfib:argv[1]);
+    string recfib = "def fib(let k) { if (k < 2) { return 1; } return fib(k-1)+fib(k-2); }; fib(6)";
+    interpreter(parseTable, argc < 2 ? recfib:argv[1]);
     return 0;
 }

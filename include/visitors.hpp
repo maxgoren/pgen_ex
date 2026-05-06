@@ -36,7 +36,7 @@ struct EvalVisitor : Visitor {
                 rhs.type = LIST;
                 rhs.listval = new deque<Object>();
                 for (int i = 0; i < ((ExprList*)bexpr->right)->arguments.size(); i++) {
-                    rhs.listval->push_back(sv.top());
+                    rhs.listval->push_front(sv.top());
                     sv.pop();
                 }
             } else {
