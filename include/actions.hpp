@@ -249,23 +249,23 @@ void actionDispatch(int id, stack<AST*>& semStack, stack<Symbol>& opStack) {
         case 51:
             buildExprList(semStack);
             break;
-        case 54:
+        case 54: 
+            buildSubscriptExpr(semStack);
+        break;
+        case 56:
             buildExprList(semStack);
             break;
-        case 58:
+        case 60:
             buildExprList(semStack);
             break;
-        case 62:
+        case 64:
             buildReturnStatement(semStack);
             break;
-        case 63:
+        case 65:
             buildIfStatement(semStack);
             break;
         case 67:    
             buildListConstructor(semStack);
-        break;
-        case 69: 
-            buildSubscriptExpr(semStack);
         break;
         case 70:
             buildElsePart(semStack);
